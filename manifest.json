@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#fbf6ee",
   "theme_color": "#2f5d42",
-  "icons": []
+  "icons": [
     {
       "src": "./kapak.jpg",
       "sizes": "any",
