@@ -1,6 +1,7 @@
 {
   "name": "mutfAI",
   "short_name": "mutfAI",
+  "description": "mutfAI yemek menüsü ve alışveriş planlayıcı",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,10 +9,16 @@
   "theme_color": "#2f5d42",
   "icons": [
     {
-      "src": "./kapak.png",
-      "sizes": "192x192 512x512",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
