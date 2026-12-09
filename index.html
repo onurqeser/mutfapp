@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mutfAI // Gastronomik Menü & Bütçe Asistanı</title>
+  <style>
+    :root {
+      --bg: #fbf6ee;
+      --surface: #ffffff;
+      --surface-soft: #f5ece0;
+      --surface-tint: #fffdf9;
+      --border: rgba(47, 93, 66, 0.16);
+      --border-strong: rgba(212, 91, 54, 0.28);
+      --olive: #2f5d42;
+      --olive-dark: #1f422e;
+      --terracotta: #d45b36;
+      --terracotta-dark: #b34422;
+      --saffron: #d99216;
+      --sage-bg: rgba(47, 93, 66, 0.12);
+      --warn-bg: rgba(217, 146, 22, 0.16);
+      --over-bg: rgba(212, 91, 54, 0.16);
+      --text: #1f1b18;
+      --muted: #665d53;
+      --shadow-sm: 0 8px 24px rgba(34, 24, 16, 0.06);
+      --shadow-md: 0 22px 54px rgba(24, 17, 11, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 90% 8%, rgba(217, 146, 22, 0.14) 0%, transparent 36%),
+        radial-gradient(circle at 10% 15%, rgba(212, 91, 54, 0.12) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Tüm Sayfayı Kaplayan Kapak Ekranı */
+    .landing-layer {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2b4535 0%, #6b3824 55%, #8c5a19 100%);
+    }
+
+    .landing-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      filter: saturate(1.12) contrast(1.04);
+    }
+
+    .landing-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg, rgba(22, 18, 14, 0.42) 0%, rgba(22, 18, 14, 0.64) 100%);
+    }
+
+    .hero-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 640px;
+      background: rgba(255, 252, 247, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 32px;
+      padding: 40px 34px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 12px;
+    }
+
+    .hero-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--olive), #3f7a57);
+      color: #fffaf2;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      box-shadow: 0 10px 22px rgba(31, 66, 46, 0.28);
+    }
+
+    .hero-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.35rem;
+      font-weight: 600;
+      color: var(--olive-dark);
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-brand span {
+      color: var(--terracotta);
+      font-style: italic;
+    }
+
+    .hero-lead {
+      margin: 10px auto 12px;
+      max-width: 520px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.18rem;
+      line-height: 1.65;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .hero-sub {
+      margin: 0 auto 28px;
+      max-width: 490px;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 38px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--terracotta), var(--saffron));
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(212, 91, 54, 0.34);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(212, 91, 54, 0.42);
+    }
+
+    /* Uygulama Katmanı */
+    .app-layer {
+      display: none;
+      padding: 22px 18px 56px;
+    }
+
+    .app-layer.active {
+      display: block;
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 15px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .brand-reset {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: transparent;
+      border: none;
+      padding: 6px 12px 6px 4px;
+      border-radius: 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.18s ease;
+    }
+
+    .brand-reset:hover {
+      background: var(--surface-soft);
+    }
+
+    .emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--olive), #3f7a57);
+      color: #fffaf2;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .brand-reset h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      font-size: 1.55rem;
+      color: var(--olive-dark);
+    }
+
+    .brand-reset h1 span {
+      color: var(--terracotta);
+      font-style: italic;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .price-tag {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(217, 146, 22, 0.14);
+      border: 1px solid rgba(217, 146, 22, 0.32);
+      font-size: 0.8rem;
+      color: #7c4f04;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(47, 93, 66, 0.32);
+      background: var(--sage-bg);
+      color: var(--olive-dark);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 355px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-card {
+        padding: 28px 22px;
+        border-radius: 26px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      margin: 0 0 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.14rem;
+      font-weight: 600;
+      color: var(--olive-dark);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid rgba(31, 27, 24, 0.14);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--olive);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(47, 93, 66, 0.14);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px 16px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--olive), #3f7a57);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(47, 93, 66, 0.24);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 11px 22px rgba(47, 93, 66, 0.3);
+    }
+
+    .btn-soft {
+      width: 100%;
+      padding: 11px 14px;
+      margin-top: 9px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: rgba(212, 91, 54, 0.08);
+      color: var(--terracotta-dark);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+
+    .btn-soft:hover {
+      background: rgba(212, 91, 54, 0.14);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--olive);
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .budget-panel {
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(31, 27, 24, 0.09);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--olive), var(--saffron));
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    .notice.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: #7c5206;
+    }
+
+    .notice.over {
+      display: block;
+      background: var(--over-bg);
+      color: #8f351a;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 11px;
+    }
+
+    .tab-btn {
+      padding: 8px 17px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(47, 93, 66, 0.14), rgba(217, 146, 22, 0.16));
+      border-color: var(--border);
+      color: var(--olive-dark);
+    }
+
+    .day-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--terracotta);
+      background: var(--surface-tint);
+      border-radius: 20px;
+      padding: 17px;
+      margin-bottom: 14px;
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(31, 27, 24, 0.08);
+    }
+
+    .day-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--olive-dark);
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px dashed rgba(31, 27, 24, 0.09);
+    }
+
+    .meal-item:last-child { border-bottom: none; }
+
+    .meal-cuisine {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+
+    .meal-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .meal-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .meal-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .meal-price {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--olive-dark);
+      text-align: right;
+    }
+
+    .btn-change {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 91, 54, 0.35);
+      background: rgba(212, 91, 54, 0.1);
+      color: var(--terracotta-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+
+    .btn-change:hover {
+      background: rgba(212, 91, 54, 0.18);
+    }
+
+    .g-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 15px;
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .g-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .g-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--olive);
+      cursor: pointer;
+    }
+
+    .checked-label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <section class="landing-layer" id="landingLayer">
+    <img
+      class="landing-bg-photo"
+      src="./kapak.jpg"
+      alt="mutfAI gastronomik sofra ve baharat seçkisi"
+      onerror="this.style.display='none'"
+    />
+    <div class="landing-scrim"></div>
+
+    <div class="hero-card">
+      <div class="hero-brand-row">
+        <div class="hero-emblem">m</div>
+        <h1 class="hero-brand">mutf<span>AI</span></h1>
+      </div>
+
+      <p class="hero-lead">
+        Sofranı ve mutfak bütçeni keyifle planlamaya hazır mısın? Hadi sana özel listeni hazırlayalım.
+      </p>
+      <p class="hero-sub">
+        Damak tadına uygun mutfak kültürleri, beslenme tercihleri, güncel fiyatlar ve tek tıkla hazır market listen seni bekliyor.
+      </p>
+      <button class="btn-cta" id="startAppBtn">Listeni Hazırlayalım</button>
+    </div>
+  </section>
+
+  <section class="app-layer" id="appLayer">
+    <div class="shell">
+      <header class="header">
+        <button class="brand-reset" id="brandResetBtn" title="Ana sayfaya dön">
+          <div class="emblem">m</div>
+          <h1>mutf<span>AI</span></h1>
+        </button>
+
+        <div class="header-actions">
+          <span class="price-tag" id="priceEditionTag">Fiyat Listesi: Yükleniyor</span>
+          <span class="status-pill" id="autoSyncBadge">Güncel</span>
+        </div>
+      </header>
+
+      <div class="grid">
+        <aside class="card">
+          <h2 class="card-title">Sofranı Kurgula</h2>
+
+          <div class="field">
+            <label for="cuisine">Yeme Alışkanlığı / Mutfak</label>
+            <select id="cuisine">
+              <option value="all">Tüm Mutfaklar (Karma & Keşif)</option>
+              <option value="turkish">Türk Mutfağı</option>
+              <option value="mediterranean">Akdeniz Mutfağı</option>
+              <option value="middle_eastern">Orta Doğu Mutfağı</option>
+              <option value="arabic">Arap Mutfağı</option>
+              <option value="asian">Asya Mutfağı</option>
+              <option value="indian">Hint Mutfağı</option>
+              <option value="mexican">Meksika & Latin Mutfağı</option>
+              <option value="italian">İtalyan Mutfağı</option>
+              <option value="french">Fransız Mutfağı</option>
+              <option value="american">Amerikan Mutfağı</option>
+              <option value="british">İngiliz Mutfağı</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="diet">Beslenme / Diyet Tercihi</label>
+            <select id="diet">
+              <option value="balanced">Dengeli / Standart</option>
+              <option value="vegetarian">Vejetaryen</option>
+              <option value="vegan">Vegan (Bitkisel)</option>
+              <option value="high_protein">Yüksek Protein</option>
+              <option value="light">Hafif / Düşük Kalori</option>
+              <option value="gluten_friendly">Glutensiz Eğilimli</option>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="people">Kişi Sayısı</label>
+              <input type="number" id="people" min="1" max="15" value="2" />
+            </div>
+            <div class="field">
+              <label for="period">Süre</label>
+              <select id="period">
+                <option value="daily">Günlük (1 Gün)</option>
+                <option value="weekly" selected>Haftalık (7 Gün)</option>
+                <option value="monthly">Aylık (30 Gün)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="mealsPerDay">Öğün / Gün</label>
+              <select id="mealsPerDay">
+                <option value="2">2 Öğün</option>
+                <option value="3" selected>3 Öğün</option>
+                <option value="4">4 Öğün</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="budget">Bütçe (TL)</label>
+              <input type="number" id="budget" min="50" step="50" value="3200" />
+            </div>
+          </div>
+
+          <button class="btn-main" id="generateBtn">Menüyü Hazırla</button>
+          <button class="btn-soft" id="fitBudgetBtn">Bütçeye Göre Hafiflet</button>
+        </aside>
+
+        <main class="card">
+          <div class="summary-strip">
+            <div class="stat-box">
+              <div class="stat-label">Tahmini Toplam</div>
+              <div class="stat-val" id="sumCost">-</div>
+              <div class="stat-sub" id="sumDiff">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Günlük Kalori</div>
+              <div class="stat-val" id="sumCal">-</div>
+              <div class="stat-sub">Kişi başı ortalama</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Makro Dengesi</div>
+              <div class="stat-val" id="sumMacro">-</div>
+              <div class="stat-sub">Protein / Karb / Yağ</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Plan Süresi</div>
+              <div class="stat-val" id="sumDays">-</div>
+              <div class="stat-sub" id="sumMeta">-</div>
+            </div>
+          </div>
+
+          <div class="budget-panel">
+            <div class="budget-top">
+              <span>Bütçe Kullanım Oranı</span>
+              <span id="budgetRatio">0%</span>
+            </div>
+            <div class="track">
+              <div class="fill" id="budgetFill"></div>
+            </div>
+            <div class="notice" id="budgetNotice"></div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="menuTab">Menü Akışı</button>
+            <button class="tab-btn" data-tab="marketTab">Market Listesi</button>
+          </div>
+
+          <div id="menuTab">
+            <div id="menuContainer"></div>
+          </div>
+
+          <div id="marketTab" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <span id="marketSummary" style="font-size:0.84rem; color:var(--muted);"></span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-change" id="clearMarketBtn">Tikleri Temizle</button>
+                <button class="btn-change" id="copyMarketBtn">Listeyi Kopyala</button>
+              </div>
+            </div>
+            <div id="marketContainer"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "mutfai_v4_1_med_spice_fullcover";
+
+    // Uzak prices.json adresi (hazır olduğunda canlı adresini yazabilirsin)
+    const REMOTE_PRICES_URL = "";
+
+    // Gömülü yedek sürüm listesi (uzak kaynağa ulaşılamazsa veya çevrimdışı kalınırsa son eleman kullanılır)
+    const PRICE_RELEASES = [
+      {
+        id: "2026-W49",
+        label: "Hafta 49 · Yedek Liste",
+        prices: {
+          yumurta: 6.2, peynir: 0.36, ekmek: 4.5, zeytin: 0.27, yogurt: 0.12,
+          yulaf: 0.14, meyve: 13.0, ceviz_kuruyemis: 0.62, mercimek_bakliyat: 0.12,
+          tahil_makarna: 0.12, tavuk: 0.27, balik_hindi: 0.54, dana_kiyma: 0.60,
+          zeytinyagi: 0.46, sebze: 9.0, tofu_bitkisel: 0.23
+        }
+      },
+      {
+        id: "2026-W50",
+        label: "Hafta 50 · Güncel Fiyatlar",
+        prices: {
+          yumurta: 6.75, peynir: 0.40, ekmek: 5.0, zeytin: 0.29, yogurt: 0.14,
+          yulaf: 0.15, meyve: 13.5, ceviz_kuruyemis: 0.68, mercimek_bakliyat: 0.14,
+          tahil_makarna: 0.14, tavuk: 0.30, balik_hindi: 0.58, dana_kiyma: 0.65,
+          zeytinyagi: 0.50, sebze: 9.5, tofu_bitkisel: 0.25
+        }
+      }
+    ];
+
+    const LATEST_RELEASE = PRICE_RELEASES[PRICE_RELEASES.length - 1];
+
+    const CUISINE_NAMES = {
+      turkish: "Türk",
+      mediterranean: "Akdeniz",
+      middle_eastern: "Orta Doğu",
+      arabic: "Arap",
+      asian: "Asya",
+      indian: "Hint",
+      mexican: "Meksika & Latin",
+      italian: "İtalyan",
+      french: "Fransız",
+      american: "Amerikan",
+      british: "İngiliz"
+    };
+
+    const MEALS = {
+      breakfast: [
+        { id: "b_tr_1", name: "Beyaz Peynir, Domates, Zeytin & Tam Buğday", cuisine: "turkish", diets: ["balanced", "vegetarian", "gluten_friendly"], cal: 460, p: 20, c: 42, f: 22,
+          items: [{ key: "peynir", name: "Beyaz Peynir", unit: "gr", qty: 55 }, { key: "sebze", name: "Domates & Salatalık", unit: "adet", qty: 1.5 }, { key: "zeytin", name: "Zeytin", unit: "gr", qty: 30 }, { key: "ekmek", name: "Ekmek", unit: "dilim", qty: 2 }] },
+        { id: "b_tr_2", name: "Taze Otlu Menemen & Lor Dokunuşu", cuisine: "turkish", diets: ["balanced", "vegetarian", "high_protein", "light"], cal: 430, p: 24, c: 24, f: 25,
+          items: [{ key: "yumurta", name: "Yumurta", unit: "adet", qty: 2 }, { key: "peynir", name: "Lor / Beyaz Peynir", unit: "gr", qty: 50 }, { key: "sebze", name: "Domates & Biber", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 8 }] },
+        { id: "b_med_1", name: "Yunan Yoğurdu, Ballı Meyve & Ceviz Kasesi", cuisine: "mediterranean", diets: ["balanced", "vegetarian", "gluten_friendly"], cal: 450, p: 18, c: 52, f: 18,
+          items: [{ key: "yogurt", name: "Süzme Yoğurt", unit: "gr", qty: 180 }, { key: "meyve", name: "Mevsim Meyvesi", unit: "adet", qty: 1 }, { key: "ceviz_kuruyemis", name: "Ceviz İçi", unit: "gr", qty: 20 }] },
+        { id: "b_me_1", name: "Zahter, Zeytinyağı & Labneli Sıcak Ekmek", cuisine: "middle_eastern", diets: ["balanced", "vegetarian"], cal: 470, p: 16, c: 48, f: 23,
+          items: [{ key: "peynir", name: "Labne / Peynir", unit: "gr", qty: 65 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 12 }, { key: "ekmek", name: "Ekmek", unit: "dilim", qty: 2.5 }] },
+        { id: "b_ar_1", name: "Humuslu Kahvaltı Tabağı & Sebze Çubukları", cuisine: "arabic", diets: ["balanced", "vegetarian", "vegan", "high_protein"], cal: 440, p: 17, c: 46, f: 20,
+          items: [{ key: "mercimek_bakliyat", name: "Nohut / Humus", unit: "gr", qty: 110 }, { key: "sebze", name: "Salatalık & Domates", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 10 }, { key: "ekmek", name: "Ekmek", unit: "dilim", qty: 2 }] },
+        { id: "b_as_1", name: "Zencefilli Sebzeli Tofu & Buharda Pirinç", cuisine: "asian", diets: ["balanced", "vegetarian", "vegan", "high_protein", "gluten_friendly"], cal: 455, p: 23, c: 50, f: 16,
+          items: [{ key: "tofu_bitkisel", name: "Tofu", unit: "gr", qty: 130 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 75 }, { key: "sebze", name: "Yeşil Sebze", unit: "adet", qty: 1 }] },
+        { id: "b_in_1", name: "Baharatlı Mercimek & Sebzeli Krep/Kase", cuisine: "indian", diets: ["balanced", "vegetarian", "vegan", "high_protein"], cal: 445, p: 20, c: 56, f: 14,
+          items: [{ key: "mercimek_bakliyat", name: "Mercimek / Nohut Unu", unit: "gr", qty: 105 }, { key: "sebze", name: "Domates & Sebze", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 8 }] },
+        { id: "b_mx_1", name: "Fasulyeli, Domatesli & Yumurtalı Huevos Kasesi", cuisine: "mexican", diets: ["balanced", "vegetarian", "high_protein", "gluten_friendly"], cal: 485, p: 25, c: 44, f: 22,
+          items: [{ key: "yumurta", name: "Yumurta", unit: "adet", qty: 2 }, { key: "mercimek_bakliyat", name: "Fasulye / Nohut", unit: "gr", qty: 80 }, { key: "sebze", name: "Domates & Biber", unit: "adet", qty: 1.5 }] },
+        { id: "b_it_1", name: "Domatesli, Fesleğenli & Peynirli Bruschetta", cuisine: "italian", diets: ["balanced", "vegetarian", "light"], cal: 420, p: 17, c: 46, f: 18,
+          items: [{ key: "ekmek", name: "Ekmek", unit: "dilim", qty: 2 }, { key: "peynir", name: "Peynir", unit: "gr", qty: 45 }, { key: "sebze", name: "Domates", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 8 }] },
+        { id: "b_fr_1", name: "Fransız Usulü Otlu Omlet & Meyve Kasesi", cuisine: "french", diets: ["balanced", "vegetarian", "high_protein", "light", "gluten_friendly"], cal: 410, p: 22, c: 24, f: 24,
+          items: [{ key: "yumurta", name: "Yumurta", unit: "adet", qty: 2 }, { key: "peynir", name: "Yumuşak Peynir", unit: "gr", qty: 35 }, { key: "meyve", name: "Meyve", unit: "adet", qty: 1 }] },
+        { id: "b_us_1", name: "Yulaflı Muzlu Pankek & Ceviz/Meyve", cuisine: "american", diets: ["balanced", "vegetarian", "vegan"], cal: 490, p: 15, c: 64, f: 19,
+          items: [{ key: "yulaf", name: "Yulaf", unit: "gr", qty: 75 }, { key: "meyve", name: "Muz", unit: "adet", qty: 1 }, { key: "ceviz_kuruyemis", name: "Ceviz / Kuruyemiş", unit: "gr", qty: 16 }] },
+        { id: "b_uk_1", name: "Poşe Yumurta, Mantar/Sebze & Tam Tahıl", cuisine: "british", diets: ["balanced", "vegetarian", "high_protein", "light"], cal: 440, p: 23, c: 36, f: 21,
+          items: [{ key: "yumurta", name: "Yumurta", unit: "adet", qty: 2 }, { key: "sebze", name: "Mantar / Domates", unit: "adet", qty: 1.5 }, { key: "ekmek", name: "Ekmek", unit: "dilim", qty: 2 }] }
+      ],
+      lunch: [
+        { id: "l_tr_1", name: "Süzme Mercimek Çorbası, Bulgur Pilavı & Cacık", cuisine: "turkish", diets: ["balanced", "vegetarian", "high_protein"], cal: 610, p: 25, c: 84, f: 17,
+          items: [{ key: "mercimek_bakliyat", name: "Kırmızı Mercimek", unit: "gr", qty: 90 }, { key: "tahil_makarna", name: "Bulgur", unit: "gr", qty: 85 }, { key: "yogurt", name: "Yoğurt", unit: "gr", qty: 150 }, { key: "sebze", name: "Salatalık", unit: "adet", qty: 1 }] },
+        { id: "l_tr_2", name: "Izgara Tavuk Göğsü, Nohutlu Pilav & Çoban Salata", cuisine: "turkish", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 660, p: 46, c: 68, f: 20,
+          items: [{ key: "tavuk", name: "Tavuk Göğsü", unit: "gr", qty: 165 }, { key: "mercimek_bakliyat", name: "Nohut", unit: "gr", qty: 75 }, { key: "tahil_makarna", name: "Pirinç / Bulgur", unit: "gr", qty: 70 }, { key: "sebze", name: "Domates & Salatalık", unit: "adet", qty: 1.5 }] },
+        { id: "l_med_1", name: "Zeytinyağlı Bakliyat & Sebze Bowl", cuisine: "mediterranean", diets: ["balanced", "vegetarian", "vegan", "light", "gluten_friendly"], cal: 540, p: 21, c: 66, f: 20,
+          items: [{ key: "mercimek_bakliyat", name: "Nohut / Fasulye", unit: "gr", qty: 110 }, { key: "sebze", name: "Domates & Kabak", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 14 }, { key: "tahil_makarna", name: "Bulgur / Kinoa", unit: "gr", qty: 65 }] },
+        { id: "l_me_1", name: "Fırın Baharatlı Tavuk & Nar Ekşili Salata", cuisine: "middle_eastern", diets: ["balanced", "high_protein", "light", "gluten_friendly"], cal: 590, p: 43, c: 42, f: 25,
+          items: [{ key: "tavuk", name: "Tavuk", unit: "gr", qty: 160 }, { key: "sebze", name: "Domates & Yeşillik", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 12 }, { key: "tahil_makarna", name: "Bulgur", unit: "gr", qty: 55 }] },
+        { id: "l_ar_1", name: "Baharatlı Mercimek & Nohutlu Pilav", cuisine: "arabic", diets: ["balanced", "vegetarian", "vegan", "high_protein"], cal: 600, p: 24, c: 82, f: 17,
+          items: [{ key: "mercimek_bakliyat", name: "Mercimek & Nohut", unit: "gr", qty: 120 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 80 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 10 }] },
+        { id: "l_as_1", name: "Susamlı Tavuk / Tofu & Sebzeli Wok Tabak", cuisine: "asian", diets: ["balanced", "high_protein", "light"], cal: 580, p: 38, c: 58, f: 20,
+          items: [{ key: "tavuk", name: "Tavuk Göğsü", unit: "gr", qty: 145 }, { key: "sebze", name: "Sebze Karışımı", unit: "adet", qty: 1.5 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 75 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 10 }] },
+        { id: "l_in_1", name: "Köri Soslu Sebze & Nohut/Mercimek + Pirinç", cuisine: "indian", diets: ["balanced", "vegetarian", "vegan", "high_protein", "gluten_friendly"], cal: 595, p: 23, c: 78, f: 20,
+          items: [{ key: "mercimek_bakliyat", name: "Nohut / Mercimek", unit: "gr", qty: 115 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 80 }, { key: "sebze", name: "Domates & Sebze", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 10 }] },
+        { id: "l_mx_1", name: "Baharatlı Tavuk / Fasulyeli Bowl & Tahıl", cuisine: "mexican", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 625, p: 41, c: 64, f: 21,
+          items: [{ key: "tavuk", name: "Tavuk", unit: "gr", qty: 150 }, { key: "mercimek_bakliyat", name: "Fasulye", unit: "gr", qty: 80 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 65 }, { key: "sebze", name: "Domates & Biber", unit: "adet", qty: 1.5 }] },
+        { id: "l_it_1", name: "Domates Soslu Tam Tahıl Penne & Fesleğen", cuisine: "italian", diets: ["balanced", "vegetarian", "vegan"], cal: 575, p: 18, c: 82, f: 17,
+          items: [{ key: "tahil_makarna", name: "Makarna", unit: "gr", qty: 105 }, { key: "sebze", name: "Domates & Kabak", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 12 }] },
+        { id: "l_fr_1", name: "Ratatuy Sebzeli Fırın Tabak & Tam Tahıl", cuisine: "french", diets: ["balanced", "vegetarian", "vegan", "light"], cal: 520, p: 16, c: 68, f: 19,
+          items: [{ key: "sebze", name: "Kabak, Patlıcan & Domates", unit: "adet", qty: 2.5 }, { key: "tahil_makarna", name: "Tahıl / Bulgur", unit: "gr", qty: 70 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 12 }] },
+        { id: "l_us_1", name: "Izgara Hindi / Tavuk & Yeşil Salata", cuisine: "american", diets: ["balanced", "high_protein", "light", "gluten_friendly"], cal: 560, p: 42, c: 44, f: 21,
+          items: [{ key: "balik_hindi", name: "Hindi / Tavuk", unit: "gr", qty: 155 }, { key: "sebze", name: "Salata & Sebze", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 10 }] },
+        { id: "l_uk_1", name: "Fırın Patates / Tahıl & Sebzeli Tabak", cuisine: "british", diets: ["balanced", "vegetarian", "vegan", "light"], cal: 530, p: 17, c: 74, f: 17,
+          items: [{ key: "sebze", name: "Patates & Sebze", unit: "adet", qty: 2 }, { key: "mercimek_bakliyat", name: "Bakliyat", unit: "gr", qty: 75 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 10 }] }
+      ],
+      snack: [
+        { id: "s_1", name: "Mevsim Meyvesi & Ceviz / Badem", cuisine: "mediterranean", diets: ["balanced", "vegetarian", "vegan", "light", "gluten_friendly"], cal: 250, p: 6, c: 26, f: 14,
+          items: [{ key: "meyve", name: "Meyve", unit: "adet", qty: 1 }, { key: "ceviz_kuruyemis", name: "Ceviz / Badem", unit: "gr", qty: 18 }] },
+        { id: "s_2", name: "Kefir / Yoğurt & Meyve", cuisine: "turkish", diets: ["balanced", "vegetarian", "high_protein", "light", "gluten_friendly"], cal: 230, p: 11, c: 28, f: 7,
+          items: [{ key: "yogurt", name: "Kefir / Yoğurt", unit: "gr", qty: 220 }, { key: "meyve", name: "Meyve", unit: "adet", qty: 0.8 }] }
+      ],
+      dinner: [
+        { id: "d_tr_1", name: "Zeytinyağlı Kuru Fasulye & Şehriyeli Pilav", cuisine: "turkish", diets: ["balanced", "vegetarian", "vegan", "high_protein"], cal: 630, p: 24, c: 88, f: 18,
+          items: [{ key: "mercimek_bakliyat", name: "Kuru Fasulye", unit: "gr", qty: 110 }, { key: "tahil_makarna", name: "Pirinç / Şehriye", unit: "gr", qty: 85 }, { key: "sebze", name: "Domates / Biber", unit: "adet", qty: 1 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 12 }] },
+        { id: "d_tr_2", name: "Fırın Sebzeli Tavuk Baget & Yoğurt", cuisine: "turkish", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 650, p: 42, c: 48, f: 28,
+          items: [{ key: "tavuk", name: "Tavuk Baget / Göğüs", unit: "gr", qty: 170 }, { key: "sebze", name: "Patates & Kabak", unit: "adet", qty: 2 }, { key: "yogurt", name: "Yoğurt", unit: "gr", qty: 140 }] },
+        { id: "d_med_1", name: "Fırın Somon / Balık, Roka & Fırın Sebze", cuisine: "mediterranean", diets: ["balanced", "high_protein", "light", "gluten_friendly"], cal: 640, p: 44, c: 34, f: 34,
+          items: [{ key: "balik_hindi", name: "Balık / Somon", unit: "gr", qty: 160 }, { key: "sebze", name: "Sebze", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 12 }] },
+        { id: "d_me_1", name: "Baharatlı Kıymalı Patlıcan / Kabak & Bulgur", cuisine: "middle_eastern", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 670, p: 38, c: 58, f: 30,
+          items: [{ key: "dana_kiyma", name: "Dana Kıyma", unit: "gr", qty: 130 }, { key: "sebze", name: "Patlıcan / Domates", unit: "adet", qty: 2 }, { key: "tahil_makarna", name: "Bulgur", unit: "gr", qty: 70 }] },
+        { id: "d_ar_1", name: "Baharatlı Pilav Üzeri Tavuk & Yoğurtlu Salata", cuisine: "arabic", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 660, p: 43, c: 72, f: 21,
+          items: [{ key: "tavuk", name: "Tavuk", unit: "gr", qty: 160 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 85 }, { key: "yogurt", name: "Yoğurt", unit: "gr", qty: 120 }] },
+        { id: "d_as_1", name: "Soya & Zencefilli Sebze-Tofu / Tavuk Sote", cuisine: "asian", diets: ["balanced", "vegetarian", "vegan", "high_protein", "light"], cal: 530, p: 30, c: 52, f: 20,
+          items: [{ key: "tofu_bitkisel", name: "Tofu", unit: "gr", qty: 150 }, { key: "sebze", name: "Sebze", unit: "adet", qty: 1.5 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 70 }] },
+        { id: "d_in_1", name: "Baharatlı Tavuk / Nohut & Sebze Tava", cuisine: "indian", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 620, p: 39, c: 56, f: 25,
+          items: [{ key: "tavuk", name: "Tavuk", unit: "gr", qty: 150 }, { key: "sebze", name: "Sebze & Domates", unit: "adet", qty: 1.5 }, { key: "tahil_makarna", name: "Pirinç", unit: "gr", qty: 65 }] },
+        { id: "d_mx_1", name: "Baharatlı Kıyma / Fasulyeli Tava & Sebze", cuisine: "mexican", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 645, p: 39, c: 52, f: 29,
+          items: [{ key: "dana_kiyma", name: "Dana Kıyma", unit: "gr", qty: 135 }, { key: "mercimek_bakliyat", name: "Fasulye", unit: "gr", qty: 75 }, { key: "sebze", name: "Biber & Domates", unit: "adet", qty: 1.5 }] },
+        { id: "d_it_1", name: "Fırında Sebzeli Graten / Makarna & Yeşil Salata", cuisine: "italian", diets: ["balanced", "vegetarian", "light"], cal: 560, p: 20, c: 68, f: 21,
+          items: [{ key: "tahil_makarna", name: "Makarna", unit: "gr", qty: 95 }, { key: "peynir", name: "Peynir", unit: "gr", qty: 35 }, { key: "sebze", name: "Sebze", unit: "adet", qty: 1.5 }] },
+        { id: "d_fr_1", name: "Otlu Fırın Tavuk / Sebze & Hafif Salata", cuisine: "french", diets: ["balanced", "high_protein", "light", "gluten_friendly"], cal: 580, p: 41, c: 36, f: 28,
+          items: [{ key: "tavuk", name: "Tavuk", unit: "gr", qty: 155 }, { key: "sebze", name: "Sebze", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Zeytinyağı", unit: "ml", qty: 10 }] },
+        { id: "d_us_1", name: "Izgara Köfte / Biftek, Patates & Yeşillik", cuisine: "american", diets: ["balanced", "high_protein", "gluten_friendly"], cal: 690, p: 44, c: 52, f: 32,
+          items: [{ key: "dana_kiyma", name: "Kıyma / Et", unit: "gr", qty: 150 }, { key: "sebze", name: "Patates & Yeşillik", unit: "adet", qty: 2 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 10 }] },
+        { id: "d_uk_1", name: "Fırın Balık / Sebze & Bezelye/Yeşil Tabak", cuisine: "british", diets: ["balanced", "high_protein", "light", "gluten_friendly"], cal: 600, p: 41, c: 44, f: 26,
+          items: [{ key: "balik_hindi", name: "Balık / Hindi", unit: "gr", qty: 155 }, { key: "sebze", name: "Patates & Sebze", unit: "adet", qty: 1.5 }, { key: "zeytinyagi", name: "Yağ", unit: "ml", qty: 10 }] }
+      ]
+    };
+
+    const DEFAULT_STATE = {
+      onLanding: true,
+      activeReleaseId: LATEST_RELEASE.id,
+      customPrices: null,
+      customPriceLabel: null,
+      priceSource: "fallback",
+      cuisine: "all",
+      diet: "balanced",
+      people: 2,
+      period: "weekly",
+      mealsPerDay: 3,
+      budget: 3200,
+      overrides: {},
+      checkedKeys: []
+    };
+
+    let state = loadState();
+    let latestMarketItems = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        parsed.activeReleaseId = LATEST_RELEASE.id;
+        return parsed;
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getActivePricing() {
+      if (state.customPrices && typeof state.customPrices === "object") {
+        return {
+          label: state.customPriceLabel || "Uzak Güncel Liste",
+          prices: { ...LATEST_RELEASE.prices, ...state.customPrices },
+          source: "remote"
+        };
+      }
+      state.activeReleaseId = LATEST_RELEASE.id;
+      return {
+        label: LATEST_RELEASE.label,
+        prices: LATEST_RELEASE.prices,
+        source: "fallback"
+      };
+    }
+
+    async function syncRemotePrices() {
+      if (!REMOTE_PRICES_URL || REMOTE_PRICES_URL.includes("KULLANICI_ADIN")) {
+        state.priceSource = "fallback";
+        saveState();
+        render();
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+      try {
+        const res = await fetch(`${REMOTE_PRICES_URL}?t=${Date.now()}`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error("Uzak fiyat listesine ulaşılamadı");
+
+        const data = await res.json();
+        if (!data || typeof data.prices !== "object" || data.prices === null) {
+          throw new Error("Geçersiz fiyat JSON yapısı");
+        }
+
+        const sanitizedPrices = {};
+        Object.keys(LATEST_RELEASE.prices).forEach(key => {
+          const val = Number(data.prices[key]);
+          if (Number.isFinite(val) && val > 0) {
+            sanitizedPrices[key] = val;
+          }
+        });
+
+        if (Object.keys(sanitizedPrices).length > 0) {
+          state.customPrices = { ...LATEST_RELEASE.prices, ...sanitizedPrices };
+          state.customPriceLabel = typeof data.label === "string" && data.label.trim()
+            ? data.label.trim()
+            : (data.version || "Güncel Liste");
+          state.priceSource = "remote";
+          saveState();
+          render();
+        }
+      } catch {
+        state.priceSource = "fallback";
+        saveState();
+        render();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function getMealCostPerPerson(meal) {
+      const { prices } = getActivePricing();
+      return meal.items.reduce((sum, it) => sum + it.qty * (prices[it.key] ?? 10), 0);
+    }
+
+    function getFilteredMeals(slotType) {
+      const base = MEALS[slotType] || [];
+      let list = base.filter(m => {
+        const cuisineOk = state.cuisine === "all" || m.cuisine === state.cuisine;
+        const dietOk = state.diet === "balanced" || m.diets.includes(state.diet);
+        return cuisineOk && dietOk;
+      });
+      if (!list.length) {
+        list = base.filter(m => state.diet === "balanced" || m.diets.includes(state.diet));
+      }
+      if (!list.length) list = base;
+      return list;
+    }
+
+    function getDaysCount() {
+      if (state.period === "daily") return 1;
+      if (state.period === "weekly") return 7;
+      return 30;
+    }
+
+    function getSlots() {
+      if (state.mealsPerDay === 2) return [{ type: "breakfast", title: "Kahvaltı" }, { type: "dinner", title: "Akşam" }];
+      if (state.mealsPerDay === 3) return [{ type: "breakfast", title: "Kahvaltı" }, { type: "lunch", title: "Öğle" }, { type: "dinner", title: "Akşam" }];
+      return [{ type: "breakfast", title: "Kahvaltı" }, { type: "lunch", title: "Öğle" }, { type: "snack", title: "Ara Öğün" }, { type: "dinner", title: "Akşam" }];
+    }
+
+    function pickMeal(slotType, dayIdx, slotIdx) {
+      const key = `${dayIdx}-${slotType}`;
+      const list = getFilteredMeals(slotType);
+      if (state.overrides[key]) {
+        const found = list.find(m => m.id === state.overrides[key]);
+        if (found) return found;
+      }
+      const days = getDaysCount();
+      const perMealBudget = (state.budget / days / state.people) / state.mealsPerDay;
+      const sorted = [...list].sort((a, b) => getMealCostPerPerson(a) - getMealCostPerPerson(b));
+      const affordable = sorted.filter(m => getMealCostPerPerson(m) <= perMealBudget * 1.15);
+      const pool = affordable.length ? affordable : sorted;
+      return pool[(dayIdx * 2 + slotIdx) % pool.length];
+    }
+
+    function computePlan() {
+      const days = getDaysCount();
+      const slots = getSlots();
+      const { prices } = getActivePricing();
+
+      let totalCost = 0;
+      let sumCal = 0, sumP = 0, sumC = 0, sumF = 0;
+      const marketMap = new Map();
+      const dayPlans = [];
+
+      for (let d = 0; d < days; d++) {
+        let dayCal = 0, dayP = 0, dayC = 0, dayF = 0, dayCost = 0;
+        const meals = [];
+
+        slots.forEach((slot, sIdx) => {
+          const meal = pickMeal(slot.type, d, sIdx);
+          const mealCost = getMealCostPerPerson(meal) * state.people;
+          dayCost += mealCost;
+          dayCal += meal.cal;
+          dayP += meal.p;
+          dayC += meal.c;
+          dayF += meal.f;
+          meals.push({ slot, meal, mealCost });
+
+          meal.items.forEach(it => {
+            const qty = it.qty * state.people;
+            const cost = qty * (prices[it.key] ?? 10);
+            if (!marketMap.has(it.key)) {
+              marketMap.set(it.key, { key: it.key, name: it.name, unit: it.unit, qty: 0, cost: 0 });
+            }
+            const entry = marketMap.get(it.key);
+            entry.qty += qty;
+            entry.cost += cost;
+          });
+        });
+
+        totalCost += dayCost;
+        sumCal += dayCal;
+        sumP += dayP;
+        sumC += dayC;
+        sumF += dayF;
+        dayPlans.push({ dayIndex: d, dayCal, dayP, dayC, dayF, dayCost, meals });
+      }
+
+      return {
+        days,
+        totalCost,
+        avgCal: Math.round(sumCal / days),
+        avgP: Math.round(sumP / days),
+        avgC: Math.round(sumC / days),
+        avgF: Math.round(sumF / days),
+        marketItems: Array.from(marketMap.values()).sort((a, b) => b.cost - a.cost),
+        dayPlans
+      };
+    }
+
+    function fitToBudget() {
+      const days = getDaysCount();
+      const slots = getSlots();
+      state.overrides = {};
+
+      for (let d = 0; d < days; d++) {
+        for (let s = 0; s < slots.length; s++) {
+          if (Math.round(computePlan().totalCost) <= state.budget) break;
+          const slotType = slots[s].type;
+          const list = getFilteredMeals(slotType);
+          const currentMeal = pickMeal(slotType, d, s);
+          const currentCost = getMealCostPerPerson(currentMeal);
+          const cheaper = list
+            .filter(m => getMealCostPerPerson(m) < currentCost)
+            .sort((a, b) => getMealCostPerPerson(a) - getMealCostPerPerson(b))[0];
+          if (cheaper) {
+            state.overrides[`${d}-${slotType}`] = cheaper.id;
+          }
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function swapMeal(dayIdx, slotType, currentId) {
+      const list = getFilteredMeals(slotType);
+      const idx = list.findIndex(m => m.id === currentId);
+      const next = list[(idx + 1) % list.length];
+      state.overrides[`${dayIdx}-${slotType}`] = next.id;
+      saveState();
+      render();
+    }
+
+    function formatQty(unit, qty) {
+      if (unit === "gr") return qty >= 1000 ? `${(qty / 1000).toFixed(2)} kg` : `${Math.round(qty)} gr`;
+      if (unit === "ml") return qty >= 1000 ? `${(qty / 1000).toFixed(2)} lt` : `${Math.round(qty)} ml`;
+      return `${Number.isInteger(qty) ? qty : qty.toFixed(1)} ${unit}`;
+    }
+
+    function syncLayersAndControls() {
+      const landing = document.getElementById("landingLayer");
+      const app = document.getElementById("appLayer");
+      if (state.onLanding) {
+        landing.style.display = "flex";
+        app.classList.remove("active");
+      } else {
+        landing.style.display = "none";
+        app.classList.add("active");
+      }
+
+      document.getElementById("cuisine").value = state.cuisine;
+      document.getElementById("diet").value = state.diet;
+      document.getElementById("people").value = state.people;
+      document.getElementById("period").value = state.period;
+      document.getElementById("mealsPerDay").value = state.mealsPerDay;
+      document.getElementById("budget").value = state.budget;
+
+      const activePricing = getActivePricing();
+      document.getElementById("priceEditionTag").textContent = `Fiyat Listesi: ${activePricing.label}`;
+      document.getElementById("autoSyncBadge").textContent =
+        activePricing.source === "remote" ? "Güncel (Çevrimiçi)" : "Güncel";
+    }
+
+    function render() {
+      syncLayersAndControls();
+      if (state.onLanding) return;
+
+      const plan = computePlan();
+      const menuContainer = document.getElementById("menuContainer");
+      menuContainer.innerHTML = "";
+
+      plan.dayPlans.forEach(dp => {
+        const rows = dp.meals
+          .map(m => `
+            <div class="meal-item">
+              <div>
+                <div class="meal-cuisine">${m.slot.title} · ${CUISINE_NAMES[m.meal.cuisine] || m.meal.cuisine}</div>
+                <div class="meal-name">${m.meal.name}</div>
+                <div class="meal-meta">${m.meal.cal} kcal · ${m.meal.p}g Protein · ${m.meal.c}g Karb · ${m.meal.f}g Yağ</div>
+              </div>
+              <div class="meal-actions">
+                <div class="meal-price">~${Math.round(m.mealCost)} TL</div>
+                <button class="btn-change" onclick="swapMeal(${dp.dayIndex}, '${m.slot.type}', '${m.meal.id}')">Değiştir</button>
+              </div>
+            </div>
+          `)
+          .join("");
+
+        const card = document.createElement("div");
+        card.className = "day-card";
+        card.innerHTML = `
+          <div class="day-head">
+            <div class="day-title">${dp.dayIndex + 1}. Gün</div>
+            <div class="pills">
+              <span class="pill">${dp.dayCal} kcal</span>
+              <span class="pill">P: ${dp.dayP}g · K: ${dp.dayC}g · Y: ${dp.dayF}g</span>
+              <span class="pill">~${Math.round(dp.dayCost)} TL</span>
+            </div>
+          </div>
+          ${rows}
+        `;
+        menuContainer.appendChild(card);
+      });
+
+      const totalRounded = Math.round(plan.totalCost);
+      const diff = state.budget - totalRounded;
+      const ratio = Math.round((totalRounded / state.budget) * 100);
+
+      document.getElementById("sumCost").textContent = `${totalRounded.toLocaleString("tr-TR")} TL`;
+      const diffEl = document.getElementById("sumDiff");
+      diffEl.textContent = diff >= 0 ? `${diff.toLocaleString("tr-TR")} TL bütçe içinde` : `${Math.abs(diff).toLocaleString("tr-TR")} TL üzerinde`;
+      diffEl.style.color = diff >= 0 ? "var(--olive)" : "var(--terracotta)";
+
+      document.getElementById("sumCal").textContent = `${plan.avgCal} kcal`;
+      document.getElementById("sumMacro").textContent = `${plan.avgP}g / ${plan.avgC}g / ${plan.avgF}g`;
+      document.getElementById("sumDays").textContent = `${plan.days} Gün`;
+      document.getElementById("sumMeta").textContent = `${state.people} kişi · ${state.mealsPerDay} öğün`;
+
+      document.getElementById("budgetRatio").textContent = `${ratio}%`;
+      const fill = document.getElementById("budgetFill");
+      const notice = document.getElementById("budgetNotice");
+      fill.style.width = `${Math.min(100, ratio)}%`;
+      notice.className = "notice";
+      notice.style.display = "none";
+
+      if (ratio > 100) {
+        fill.style.background = "var(--terracotta)";
+        notice.classList.add("over");
+        notice.style.display = "block";
+        notice.textContent = "Seçilen plan bütçeyi aşıyor. 'Bütçeye Göre Hafiflet' butonuna basabilir veya öğünleri tek tek değiştirebilirsin.";
+      } else if (ratio > 85) {
+        fill.style.background = "var(--saffron)";
+        notice.classList.add("warn");
+        notice.style.display = "block";
+        notice.textContent = "Bütçenin %85'inden fazlası planlandı.";
+      } else {
+        fill.style.background = "linear-gradient(90deg, var(--olive), var(--saffron))";
+      }
+
+      latestMarketItems = plan.marketItems;
+      const marketContainer = document.getElementById("marketContainer");
+      marketContainer.innerHTML = "";
+      let checkedCost = 0;
+
+      latestMarketItems.forEach(item => {
+        const checked = state.checkedKeys.includes(item.key);
+        if (checked) checkedCost += item.cost;
+
+        const row = document.createElement("div");
+        row.className = "g-row";
+        row.innerHTML = `
+          <div class="g-left">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleMarket('${item.key}')" />
+            <span class="${checked ? "checked-label" : ""}"><strong>${item.name}</strong> · ${formatQty(item.unit, item.qty)}</span>
+          </div>
+          <span class="${checked ? "checked-label" : ""}">~${Math.round(item.cost).toLocaleString("tr-TR")} TL</span>
+        `;
+        marketContainer.appendChild(row);
+      });
+
+      document.getElementById("marketSummary").textContent =
+        `${latestMarketItems.length} ürün · İşaretlenen tutar: ~${Math.round(checkedCost).toLocaleString("tr-TR")} TL`;
+    }
+
+    function toggleMarket(key) {
+      if (state.checkedKeys.includes(key)) {
+        state.checkedKeys = state.checkedKeys.filter(k => k !== key);
+      } else {
+        state.checkedKeys.push(key);
+      }
+      saveState();
+      render();
+    }
+
+    document.getElementById("startAppBtn").addEventListener("click", () => {
+      state.onLanding = false;
+      saveState();
+      render();
+      syncRemotePrices();
+    });
+
+    document.getElementById("brandResetBtn").addEventListener("click", () => {
+      const currentCustomPrices = state.customPrices;
+      const currentCustomLabel = state.customPriceLabel;
+      const currentSource = state.priceSource;
+      state = structuredClone(DEFAULT_STATE);
+      state.onLanding = true;
+      state.customPrices = currentCustomPrices;
+      state.customPriceLabel = currentCustomLabel;
+      state.priceSource = currentSource;
+      saveState();
+      render();
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      state.cuisine = document.getElementById("cuisine").value;
+      state.diet = document.getElementById("diet").value;
+      state.people = Math.max(1, parseInt(document.getElementById("people").value, 10) || 1);
+      state.period = document.getElementById("period").value;
+      state.mealsPerDay = parseInt(document.getElementById("mealsPerDay").value, 10) || 3;
+      state.budget = Math.max(50, parseFloat(document.getElementById("budget").value) || 500);
+      state.overrides = {};
+      saveState();
+      render();
+    });
+
+    document.getElementById("fitBudgetBtn").addEventListener("click", fitToBudget);
+
+    document.getElementById("clearMarketBtn").addEventListener("click", () => {
+      state.checkedKeys = [];
+      saveState();
+      render();
+    });
+
+    document.getElementById("copyMarketBtn").addEventListener("click", () => {
+      const lines = latestMarketItems.map(i => {
+        const mark = state.checkedKeys.includes(i.key) ? "[x]" : "[ ]";
+        return `${mark} ${i.name}: ${formatQty(i.unit, i.qty)} (~${Math.round(i.cost)} TL)`;
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        const btn = document.getElementById("copyMarketBtn");
+        const old = btn.textContent;
+        btn.textContent = "Kopyalandı!";
+        setTimeout(() => (btn.textContent = old), 1400);
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.getAttribute("data-tab");
+        document.getElementById("menuTab").style.display = tab === "menuTab" ? "block" : "none";
+        document.getElementById("marketTab").style.display = tab === "marketTab" ? "block" : "none";
+      });
+    });
+
+    render();
+    syncRemotePrices();
+  </script>
+</body>
+</html>
