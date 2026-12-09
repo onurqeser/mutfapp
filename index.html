@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2f5d42" />
   <title>mutfAI // Gastronomik Menü & Bütçe Asistanı</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #fbf6ee;
@@ -788,7 +790,7 @@
   </section>
 
   <script>
-    const STORAGE_KEY = "mutfai_v4_1_med_spice_fullcover";
+    const STORAGE_KEY = "mutfai_v4_1_med_spice_pwa";
 
     // Uzak prices.json adresi (hazır olduğunda canlı adresini yazabilirsin)
     const REMOTE_PRICES_URL = "";
@@ -1363,6 +1365,12 @@
 
     render();
     syncRemotePrices();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
